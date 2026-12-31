@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, Bargavi</title>
+  <style>
+    :root {
+      --bg-1: #040206;
+      --bg-2: #140519;
+      --accent: #ff3b8d;
+      --accent-soft: #ff9ed2;
+      --accent-deep: #9d174d;
+      --leaf: #34d399;
+      --text: #fff5fa;
+      --glass: rgba(18, 9, 22, 0.62);
+      --border: rgba(255, 158, 210, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Top Header */
+    .top-header {
+      position: fixed;
+      top: 20px;
+      left: 22px;
+      z-index: 12;
+      pointer-events: none;
+      transition: opacity 1.2s ease;
+    }
+
+    .top-header.faded {
+      opacity: 0;
+    }
+
+    .top-header h1 {
+      font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      text-shadow: 0 0 18px var(--accent);
+    }
+
+    .top-header .phase-label {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      color: rgba(255, 245, 250, 0.62);
+    }
+
+    /* Top-right Control Pill */
+    .controls-pill {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0.55;
+      transition: opacity 0.25s ease;
+    }
+
+    .controls-pill:hover {
+      opacity: 1;
+    }
+
+    .controls-pill button,
+    .controls-pill label {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .controls-pill button:hover,
+    .controls-pill label:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .controls-pill button.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* Synchronized Code Typewriter Overlay (Acts 1-3) */
+    .code-overlay {
+      position: fixed;
+      left: 22px;
+      bottom: 24px;
+      z-index: 12;
+      width: min(390px, calc(100vw - 44px));
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(10, 5, 16, 0.65);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.76rem;
+      line-height: 1.55;
+      color: rgba(255, 232, 245, 0.9);
+      pointer-events: none;
+      transition: opacity 1.1s ease, transform 1.1s ease;
+    }
+
+    .code-overlay.hidden {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .code-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .code-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .code-dots span:first-child { background: #ff5f56; }
+    .code-dots span:nth-child(2) { background: #ffbd2e; }
+    .code-dots span:nth-child(3) { background: #27c93f; }
+
+    .code-content {
+      white-space: pre-wrap;
+      min-height: 76px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 1em;
+      background: var(--accent-soft);
+      vertical-align: -2px;
+      margin-left: 2px;
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* New Year Finale Overlay */
+    .wish-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      transition: opacity 2s ease, transform 2s ease;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.78) 100%);
+    }
+
+    .wish-overlay.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .wish-eyebrow {
+      font-size: clamp(0.75rem, 1.8vw, 0.95rem);
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: #ffd7a8;
+      margin-bottom: 12px;
+      text-shadow: 0 0 16px rgba(255, 215, 168, 0.55);
+    }
+
+    .wish-title {
+      font-size: clamp(2rem, 6.2vw, 4.1rem);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 0 32px rgba(255, 206, 150, 0.65), 0 0 64px rgba(255, 59, 141, 0.4);
+    }
+
+    .wish-name {
+      margin-top: 10px;
+      font-size: clamp(1.7rem, 5vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffe5c2, #ff8ec4, #ffe5c2);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 20px rgba(255, 142, 196, 0.5));
+    }
+
+    .wish-sub {
+      margin-top: 18px;
+      max-width: 540px;
+      font-size: clamp(0.92rem, 2.1vw, 1.12rem);
+      line-height: 1.65;
+      color: rgba(255, 240, 228, 0.9);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Fallback Picker (only if bargavi.jpg is missing or blocked on local file://) */
+    .picker-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, #18071f 0%, #000000 72%);
+    }
+
+    .picker-overlay.show {
+      display: flex;
+    }
+
+    .picker-card {
+      max-width: 420px;
+      padding: 28px 24px;
+      border-radius: 20px;
+      background: rgba(255, 240, 248, 0.05);
+      border: 1px solid rgba(255, 158, 210, 0.28);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .picker-card h2 {
+      font-size: 1.35rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      color: #ffd6ec;
+    }
+
+    .picker-card p {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: rgba(255, 240, 248, 0.74);
+      margin-bottom: 20px;
+    }
+
+    .picker-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff5ca4, #ff9ed2);
+      color: #1a0410;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 92, 164, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .picker-btn:hover {
+      transform: scale(1.03);
+    }
+
+    /* Timeline Progress Bar */
+    .progress-track {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 30;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-deep), var(--accent), #ffd7a8);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    @media (max-width: 680px) {
+      .controls-pill {
+        top: auto;
+        bottom: 12px;
+        right: 10px;
+        left: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        opacity: 0.85;
+      }
+      .code-overlay {
+        bottom: 72px;
+        left: 14px;
+        width: calc(100vw - 28px);
+        font-size: 0.71rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="top-header" id="topHeader">
+    <h1>For Bargavi</h1>
+    <div class="phase-label" id="phaseLabel">Act 1 · 96 Languages Heart</div>
+  </div>
+
+  <div class="controls-pill">
+    <button id="btnPlayPause">Pause</button>
+    <button id="btnReplay">Replay</button>
+    <button id="btnHeart">Heart</button>
+    <button id="btnRose">Rose</button>
+    <button id="btnPortrait">Portrait</button>
+    <button id="btnWish">Wish</button>
+    <label for="fileInput">Photo</label>
+    <input id="fileInput" type="file" accept="image/*" />
+  </div>
+
+  <div class="code-overlay" id="codeOverlay">
+    <div class="code-dots"><span></span><span></span><span></span></div>
+    <div class="code-content"><span id="typedCode"></span><span class="cursor"></span></div>
+  </div>
+
+  <div class="wish-overlay" id="wishOverlay">
+    <div class="wish-eyebrow">Welcome 2027</div>
+    <div class="wish-title">Happy New Year</div>
+    <div class="wish-name">Bargavi</div>
+    <div class="wish-sub">
+      In every language, in every petal, and in every tiny pixel—<br />
+      my favorite picture will always be you.
+    </div>
+  </div>
+
+  <div class="picker-overlay" id="pickerOverlay">
+    <div class="picker-card">
+      <h2>For Bargavi ✨</h2>
+      <p>
+        Select Bargavi's photo to begin the full Heart → Rose → Portrait → New Year 2027 animation.
+        (When hosted online with <strong>bargavi.jpg</strong> in the same folder, it starts automatically.)
+      </p>
+      <label class="picker-btn" for="fileInput">Select Bargavi's Photo</label>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+
+      // UI Elements
+      const topHeaderEl = document.getElementById("topHeader");
+      const phaseLabelEl = document.getElementById("phaseLabel");
+      const codeOverlayEl = document.getElementById("codeOverlay");
+      const typedCodeEl = document.getElementById("typedCode");
+      const wishOverlayEl = document.getElementById("wishOverlay");
+      const pickerOverlayEl = document.getElementById("pickerOverlay");
+      const progressFillEl = document.getElementById("progressFill");
+      const fileInput = document.getElementById("fileInput");
+
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const btnReplay = document.getElementById("btnReplay");
+      const btnHeart = document.getElementById("btnHeart");
+      const btnRose = document.getElementById("btnRose");
+      const btnPortrait = document.getElementById("btnPortrait");
+      const btnWish = document.getElementById("btnWish");
+
+      // Portrait Config (calibrated to Bargavi's uploaded photo)
+      const DEFAULT_IMAGE_PATH = "bargavi.jpg";
+      const TEXT_STREAM = "BARGAVI♥HAPPYNEWYEAR2027♥ILOVEYOU♥";
+      const FOCUS_X = 0.49;
+      const FOCUS_Y = 0.30;
+
+      // Combined Timeline (seconds)
+      const T_HEART_END = 9.0;       // 0.0 -> 9.0s: 3D Heart
+      const T_BUD_END = 13.0;        // 9.0 -> 13.0s: Fold into bud + stem/leaves grow
+      const T_ROSE_END = 18.5;       // 13.0 -> 18.5s: 3D Wireframe Rose blooms
+      const T_PORTRAIT_START = 18.2; // 18.2 -> 24.0s: Rose fades out, particles assemble Bargavi's portrait
+      const T_ASSEMBLE_END = 24.0;
+      const T_ZOOM_START = 24.8;     // 24.8 -> 34.5s: Slow cinematic zoom into her eyes
+      const T_ZOOM_END = 34.5;
+      const T_WISH_SHOW = 33.8;      // 33.8s+: Happy New Year 2027 wish + fireworks
+      const T_TOTAL = 36.0;
+
+      const theme = {
+        accent: "#ff3b8d",
+        soft: "#ff9ed2",
+        deep: "#9d174d",
+        core: "#ffd6ec",
+        leaf: "#34d399"
+      };
+
+      // 96 "I love you" phrases
+      const PHRASES = [
+        "I love you", "Te amo", "Je t'aime", "Ich liebe dich", "Ti amo",
+        "Eu te amo", "愛してる", "사랑해", "我爱你", "Я тебя люблю",
+        "أحبك", "मैं तुमसे प्यार करता हूँ", "আমি তোমায় ভালোবাসি", "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను",
+        "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "मी तुझ्यावर प्रेम करतो", "હું તને પ્રેમ કરું છું", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ",
+        "Ik hou van jou", "Jag älskar dig", "Jeg elsker deg", "Jeg elsker dig", "Minä rakastan sinua",
+        "Kocham cię", "Miluji tě", "Ľúbim ťa", "Szeretlek", "Te iubesc",
+        "Σ' αγαπώ", "Seni seviyorum", "אני אוהב אותך", "دوستت دارم", "ฉันรักคุณ",
+        "Anh yêu em", "Aku cinta kamu", "Saya cinta padamu", "Mahal kita", "Nakupenda",
+        "Ngiyakuthanda", "Mo nifẹ rẹ", "Aḥu-m gị n'anya", "Ina son ka", "Waan ku jeclahay",
+        "Volim te", "Ljubim te", "Обичам те", "Я тебе кохаю", "Я цябе кахаю",
+        "Aš tave myliu", "Es tevi mīlu", "Ma armastan sind", "Ég elska þig", "Tá grá agam duit",
+        "Rwy'n dy garu di", "Tha gaol agam ort", "T'estimo", "Maite zaitut", "Quérote",
+        "M'bi fe", "Mi amas vin", "Te quiero", "Ech hunn dech gär", "Inħobbok",
+        "Te dua", "Ես քեզ սիրում եմ", "მიყვარხარ", "Mən səni sevirəm", "Мен сені жақсы көремін",
+        "Men seni sevaman", "Би чамд хайртай", "म तिमीलाई माया गर्छु", "මම ඔයාට ආදරෙයි", "ချစ်တယ်",
+        "ខ្ញុំស្រឡាញ់អ្នក", "ຂ້ອຍຮັກເຈົ້າ", "Aloha au iā ʻoe", "Kei te aroha au ki a koe", "Ou te alofa ia te oe",
+        "Kuv hlub koj", "Ndimakukonda", "Ndinokuda", "Ke a go rata", "Ndagukunda",
+        "Ek is lief vir jou", "Ti tengu caru", "T'amu", "Amo-te", "Ego te amo",
+        "Te sakam", "Volim te puno", "Mina armastan sind", "S'agapo", "Aishiteru", "Saranghae"
+      ];
+
+      // Code snippets synced to Acts 1-3
+      const CODE_SCRIPT = [
+        { t: 0, text: "const heart = new VolumetricHeart({\n  for: 'Bargavi',\n  languages: 96,\n  pulseBPM: 68\n});\nheart.render();" },
+        { t: 9, text: "// Folding 96 voices into a single bud...\nheart.convergeToBud({ duration: 4.0 });\nstem.growWireframe({ leaves: 2, serrated: true });" },
+        { t: 13, text: "// Unfurling geometric petals for Bargavi...\nconst rose = new WireframeRose({ layers: 6 });\nrose.bloom().then(() => portrait.reveal('Bargavi'));" }
+      ];
+
+      // State
+      let width = 0, height = 0, dpr = 1;
+      let elapsed = 0;
+      let paused = false;
+      let running = false;
+      let lastTime = performance.now();
+      let nextFireworkAt = T_WISH_SHOW - 0.5;
+
+      // 3D Camera State
+      let rotY = 0;
+      let rotX = 0.12;
+      let targetTiltX = 0;
+      let targetTiltY = 0;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      // Portrait & Fireworks Data
+      let loadedImg = null;
+      let portraitParticles = [];
+      let sparks = [];
+      const portraitCanvas = document.createElement("canvas");
+      const pCtx = portraitCanvas.getContext("2d");
+
+      // Stardust
+      const stars = Array.from({ length: 120 }, () => ({
+        x: (Math.random() - 0.5) * 1400,
+        y: (Math.random() - 0.5) * 900,
+        z: (Math.random() - 0.5) * 900,
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      // 3D Heart Nodes
+      const heartNodes = PHRASES.map((phrase, idx) => {
+        const layerCount = 5;
+        const layer = idx % layerCount;
+        const v = (layer / (layerCount - 1)) * 2 - 1;
+        const u = ((idx / PHRASES.length) * Math.PI * 2) + layer * 0.42;
+
+        const hx = 16 * Math.pow(Math.sin(u), 3);
+        const hy = -(13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u));
+
+        const shellScale = Math.sqrt(Math.max(0.15, 1 - v * v * 0.62));
+        return {
+          phrase,
+          x: hx * 9.8 * shellScale,
+          y: hy * 9.8 * shellScale - 15,
+          z: v * 92 * (0.45 + 0.55 * shellScale),
+          budAngle: (idx / PHRASES.length) * Math.PI * 6,
+          budRadius: 12 + (idx % 12) * 1.8,
+          budY: -45 + ((idx % 10) - 5) * 4.5,
+          size: 10.5 + (idx % 4) * 1.4
+        };
+      });
+
+      // Math helpers
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+      const easeOutBack = (t) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (loadedImg) buildPortraitData(loadedImg);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Build High-Res Typographic Portrait + Swirling Particles
+      function buildPortraitData(img) {
+        const imgAspect = img.width / img.height;
+        const maxW = width * 0.88;
+        const maxH = height * 0.90;
+        let drawW = maxW;
+        let drawH = drawW / imgAspect;
+        if (drawH > maxH) {
+          drawH = maxH;
+          drawW = drawH * imgAspect;
+        }
+        const offsetX = (width - drawW) * 0.5;
+        const offsetY = (height - drawH) * 0.5;
+
+        const sampleCols = Math.min(200, Math.max(120, Math.floor(drawW / 3.4)));
+        const sampleRows = Math.round(sampleCols / imgAspect);
+
+        const tmp = document.createElement("canvas");
+        tmp.width = sampleCols;
+        tmp.height = sampleRows;
+        const tCtx = tmp.getContext("2d");
+        tCtx.drawImage(img, 0, 0, sampleCols, sampleRows);
+        const imgData = tCtx.getImageData(0, 0, sampleCols, sampleRows).data;
+
+        const hiScale = 2;
+        portraitCanvas.width = Math.floor(width * hiScale);
+        portraitCanvas.height = Math.floor(height * hiScale);
+        pCtx.setTransform(hiScale, 0, 0, hiScale, 0, 0);
+        pCtx.fillStyle = "#000000";
+        pCtx.fillRect(0, 0, width, height);
+        pCtx.textAlign = "center";
+        pCtx.textBaseline = "middle";
+
+        portraitParticles = [];
+        const cellW = drawW / sampleCols;
+        const cellH = drawH / sampleRows;
+        const charSize = Math.max(3.6, Math.min(cellW, cellH) * 1.18);
+        pCtx.font = `600 ${charSize.toFixed(2)}px "SFMono-Regular", Consolas, Menlo, monospace`;
+
+        let charIdx = 0;
+        for (let y = 0; y < sampleRows; y++) {
+          const ny = y / sampleRows;
+          for (let x = 0; x < sampleCols; x++) {
+            const nx = x / sampleCols;
+            const i = (y * sampleCols + x) * 4;
+            let lum = (0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2]) / 255;
+
+            const dx = (nx - FOCUS_X) * 1.55;
+            const dy = (ny - (FOCUS_Y + 0.12)) * 1.18;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const vignette = clamp01(1 - Math.pow(dist / 0.88, 2.5));
+
+            lum = Math.pow(lum, 1.08) * vignette;
+            if (lum < 0.055) continue;
+
+            const ch = TEXT_STREAM[charIdx % TEXT_STREAM.length];
+            charIdx++;
+
+            const wr = Math.min(255, Math.round(lum * 255 * 1.05));
+            const wg = Math.min(255, Math.round(lum * 236 * 0.98));
+            const wb = Math.min(255, Math.round(lum * 216 * 0.92));
+            const color = `rgb(${wr},${wg},${wb})`;
+
+            const tx = offsetX + x * cellW + cellW * 0.5;
+            const ty = offsetY + y * cellH + cellH * 0.5;
+
+            pCtx.fillStyle = color;
+            pCtx.fillText(ch, tx, ty);
+
+            if ((x + y) % 2 === 0 || lum > 0.42) {
+              const angle = Math.random() * Math.PI * 2;
+              const radius = 140 + Math.random() * Math.max(width, height) * 0.65;
+              portraitParticles.push({
+                tx, ty,
+                sx: width * 0.5 + Math.cos(angle) * radius,
+                sy: height * 0.5 + Math.sin(angle) * radius,
+                swirl: (Math.random() - 0.5) * 2.6,
+                delay: Math.random() * 1.2,
+                ch,
+                color,
+                size: charSize * (0.95 + Math.random() * 0.3)
+              });
+            }
+          }
+        }
+
+        portraitCanvas.focusPxX = offsetX + drawW * FOCUS_X;
+        portraitCanvas.focusPxY = offsetY + drawH * FOCUS_Y;
+      }
+
+      // 3D Projection
+      function project(x, y, z, ry, rx) {
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+
+        const fov = Math.min(width, height) * 0.95;
+        const scale = fov / Math.max(120, 560 + z2);
+        return {
+          sx: width * 0.5 + x1 * scale,
+          sy: height * 0.48 + y2 * scale,
+          scale,
+          z: z2
+        };
+      }
+
+      // Background glow for Acts 1-3 fading to pure black for Portrait
+      function drawBackground(time) {
+        const scene3DAlpha = 1 - clamp01((time - T_PORTRAIT_START) / 1.8);
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, width, height);
+
+        if (scene3DAlpha > 0.01) {
+          const bgGrad = ctx.createRadialGradient(
+            width * 0.5, height * 0.45, 20,
+            width * 0.5, height * 0.45, Math.max(width, height) * 0.72
+          );
+          bgGrad.addColorStop(0, `rgba(24, 6, 30, ${scene3DAlpha.toFixed(3)})`);
+          bgGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      function drawStars(time, ry, rx, alphaMult) {
+        if (alphaMult <= 0.01) return;
+        for (const s of stars) {
+          const p = project(s.x, s.y, s.z, ry * 0.25, rx * 0.25);
+          if (p.z < -420) continue;
+          const twinkle = (0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * 1.6 + s.phase))) * alphaMult;
+          ctx.fillStyle = `rgba(255, 220, 240, ${twinkle.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, Math.max(0.5, s.r * p.scale * 0.7), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Act 1 & 2: 3D Heart -> Bud
+      function drawHeartAndBud(time, ry, rx, alphaMult) {
+        const foldRaw = clamp01((time - T_HEART_END) / (T_BUD_END - T_HEART_END));
+        const fold = easeInOutCubic(foldRaw);
+        const fadeOut = (1 - clamp01((time - (T_BUD_END - 0.5)) / 1.4)) * alphaMult;
+        if (fadeOut <= 0.01) return;
+
+        const beat = 1 + (1 - fold) * 0.045 * Math.pow(Math.max(0, Math.sin(time * 3.55)), 6);
+
+        const projected = heartNodes.map((n) => {
+          const bx = Math.cos(n.budAngle + time * 0.4) * n.budRadius;
+          const bz = Math.sin(n.budAngle + time * 0.4) * n.budRadius;
+          const x = lerp(n.x * beat, bx, fold);
+          const y = lerp(n.y * beat, n.budY, fold);
+          const z = lerp(n.z * beat, bz, fold);
+          const p = project(x, y, z, ry, rx);
+          return { ...p, phrase: n.phrase, size: n.size };
+        });
+
+        projected.sort((a, b) => b.z - a.z);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (const p of projected) {
+          const depthAlpha = clamp01((p.z + 240) / 420);
+          const alpha = (0.25 + 0.75 * (1 - depthAlpha)) * fadeOut;
+          const fontSize = Math.max(7, p.size * p.scale * (1 - fold * 0.35));
+
+          ctx.font = `500 ${fontSize.toFixed(1)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.shadowColor = theme.accent;
+          ctx.shadowBlur = 12 * (1 - depthAlpha) + 4;
+          ctx.fillStyle = depthAlpha < 0.45 ? theme.core : theme.soft;
+          ctx.globalAlpha = alpha;
+          ctx.fillText(p.phrase, p.sx, p.sy);
+        }
+
+        if (fold > 0.2) {
+          const budCenter = project(0, -48, 0, ry, rx);
+          const glowR = (38 + fold * 42) * budCenter.scale;
+          const grad = ctx.createRadialGradient(budCenter.sx, budCenter.sy, 2, budCenter.sx, budCenter.sy, glowR);
+          grad.addColorStop(0, theme.core);
+          grad.addColorStop(0.35, theme.accent);
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = fold * 0.75 * fadeOut;
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(budCenter.sx, budCenter.sy, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      }
+
+      // Act 2 & 3: Wireframe Stem & Serrated Leaves
+      function drawStemAndLeaves(time, ry, rx, alphaMult) {
+        const growRaw = clamp01((time - T_HEART_END) / 3.8);
+        if (growRaw <= 0 || alphaMult <= 0.01) return;
+        const grow = easeInOutCubic(growRaw);
+
+        const steps = 36;
+        const maxSteps = Math.max(2, Math.floor(steps * grow));
+
+        const getStemPoint = (t) => ({
+          x: Math.sin(t * Math.PI * 1.4) * 14,
+          y: lerp(220, -32, t),
+          z: Math.cos(t * Math.PI * 1.2) * 8
+        });
+
+        ctx.save();
+        ctx.globalAlpha = alphaMult;
+        ctx.lineCap = "round";
+        ctx.shadowColor = theme.leaf;
+        ctx.shadowBlur = 10;
+
+        for (const offset of [-2.2, 0, 2.2]) {
+          ctx.beginPath();
+          for (let i = 0; i <= maxSteps; i++) {
+            const pt = getStemPoint(i / steps);
+            const p = project(pt.x + offset, pt.y, pt.z, ry, rx);
+            if (i === 0) ctx.moveTo(p.sx, p.sy);
+            else ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.strokeStyle = offset === 0 ? theme.leaf : "rgba(52, 211, 153, 0.35)";
+          ctx.lineWidth = offset === 0 ? 2 : 0.9;
+          ctx.stroke();
+        }
+
+        function drawLeaf(attachT, side, leafGrow) {
+          if (leafGrow <= 0.01) return;
+          const base = getStemPoint(attachT);
+          const length = 78 * easeOutBack(clamp01(leafGrow));
+          const maxW = 24 * clamp01(leafGrow);
+          const segs = 12;
+
+          const upper = [], lower = [], mid = [];
+          for (let i = 0; i <= segs; i++) {
+            const f = i / segs;
+            const lx = base.x + side * (f * length);
+            const ly = base.y - f * 26 + Math.pow(f, 2) * 18;
+            const lz = base.z + Math.sin(f * Math.PI) * 14 * side;
+            const w = Math.sin(f * Math.PI) * maxW;
+            const serration = (i > 1 && i < segs && i % 2 === 0) ? 4.2 : 0;
+
+            mid.push(project(lx, ly, lz, ry, rx));
+            upper.push(project(lx, ly - (w + serration) * 0.75, lz + (w + serration) * 0.35, ry, rx));
+            lower.push(project(lx, ly + (w + serration) * 0.75, lz - (w + serration) * 0.35, ry, rx));
+          }
+
+          ctx.strokeStyle = theme.leaf;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          upper.forEach((p, i) => (i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy)));
+          for (let i = lower.length - 1; i >= 0; i--) ctx.lineTo(lower[i].sx, lower[i].sy);
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          mid.forEach((p, i) => (i === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy)));
+          ctx.stroke();
+
+          for (let i = 2; i < segs; i += 2) {
+            ctx.beginPath();
+            ctx.moveTo(mid[i].sx, mid[i].sy);
+            ctx.lineTo(upper[i].sx, upper[i].sy);
+            ctx.moveTo(mid[i].sx, mid[i].sy);
+            ctx.lineTo(lower[i].sx, lower[i].sy);
+            ctx.stroke();
+          }
+        }
+
+        drawLeaf(0.38, -1, (grow - 0.35) / 0.45);
+        drawLeaf(0.58, 1, (grow - 0.52) / 0.45);
+        ctx.restore();
+      }
+
+      // Act 3: 3D Wireframe Rose
+      function drawWireframeRose(time, ry, rx, alphaMult) {
+        const bloomRaw = clamp01((time - (T_BUD_END - 0.5)) / 5.2);
+        if (bloomRaw <= 0 || alphaMult <= 0.01) return;
+
+        const bloom = easeInOutCubic(bloomRaw);
+        const openAmount = clamp01(bloom);
+        const layers = 6;
+        const baseY = -44;
+
+        ctx.save();
+        const coreP = project(0, baseY - 12, 0, ry, rx);
+        const coreRadius = (30 + openAmount * 68) * coreP.scale;
+        const grad = ctx.createRadialGradient(coreP.sx, coreP.sy, 2, coreP.sx, coreP.sy, coreRadius);
+        grad.addColorStop(0, theme.core);
+        grad.addColorStop(0.32, theme.accent);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.globalAlpha = 0.72 * bloom * alphaMult;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(coreP.sx, coreP.sy, coreRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const petals = [];
+        for (let l = 0; l < layers; l++) {
+          const lf = l / (layers - 1);
+          const petalCount = 5 + l;
+          const layerOpen = clamp01((openAmount - lf * 0.22) / 0.78);
+
+          for (let pIdx = 0; pIdx < petalCount; pIdx++) {
+            const azimuth = (pIdx / petalCount) * Math.PI * 2 + l * 0.72;
+            const radius = (22 + lf * 72) * (0.35 + 0.65 * bloom);
+            const tilt = lerp(0.18 + lf * 0.14, 0.32 + lf * 1.05, layerOpen);
+            const heightScale = (44 + lf * 46) * (0.45 + 0.55 * bloom);
+            const widthSpan = 0.56 - lf * 0.04;
+
+            const cx = Math.cos(azimuth) * radius * Math.sin(tilt);
+            const cz = Math.sin(azimuth) * radius * Math.sin(tilt);
+            const cy = baseY - heightScale * 0.5 * Math.cos(tilt);
+            petals.push({
+              lf, azimuth, radius, tilt, heightScale, widthSpan, layerOpen,
+              depth: project(cx, cy, cz, ry, rx).z
+            });
+          }
+        }
+
+        petals.sort((a, b) => b.depth - a.depth);
+        const uSegs = 6, vSegs = 6;
+
+        for (const pet of petals) {
+          const grid = [];
+          for (let vi = 0; vi <= vSegs; vi++) {
+            const v = vi / vSegs;
+            const row = [];
+            for (let ui = 0; ui <= uSegs; ui++) {
+              const u = (ui / uSegs) * 2 - 1;
+              const ang = pet.azimuth + u * pet.widthSpan * Math.sin(v * Math.PI * 0.85 + 0.15);
+              const curl = Math.pow(v, 2.2) * (0.45 + pet.layerOpen * 0.85);
+              const r = (6 + v * pet.radius) * Math.sin(pet.tilt + curl * 0.55) + (1 - u * u) * 8 * v;
+              const y = baseY - v * pet.heightScale * Math.cos(pet.tilt * 0.72) + Math.pow(v, 3) * 18 * pet.lf * pet.layerOpen;
+              row.push(project(Math.cos(ang) * r, y, Math.sin(ang) * r, ry, rx));
+            }
+            grid.push(row);
+          }
+
+          ctx.globalAlpha = alphaMult;
+          ctx.fillStyle = pet.lf < 0.35 ? "rgba(255, 110, 180, 0.08)" : "rgba(255, 59, 141, 0.05)";
+          ctx.beginPath();
+          for (let vi = 0; vi <= vSegs; vi++) {
+            const pt = grid[vi][0];
+            if (vi === 0) ctx.moveTo(pt.sx, pt.sy);
+            else ctx.lineTo(pt.sx, pt.sy);
+          }
+          for (let ui = 1; ui <= uSegs; ui++) ctx.lineTo(grid[vSegs][ui].sx, grid[vSegs][ui].sy);
+          for (let vi = vSegs - 1; vi >= 0; vi--) ctx.lineTo(grid[vi][uSegs].sx, grid[vi][uSegs].sy);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = pet.lf < 0.35 ? theme.core : (pet.lf < 0.7 ? theme.soft : theme.accent);
+          ctx.shadowColor = theme.accent;
+          ctx.shadowBlur = pet.lf < 0.35 ? 10 : 6;
+          ctx.lineWidth = pet.lf < 0.35 ? 1.15 : 0.85;
+          ctx.globalAlpha = (0.35 + (1 - pet.lf) * 0.5) * alphaMult;
+
+          for (let ui = 0; ui <= uSegs; ui += 2) {
+            ctx.beginPath();
+            for (let vi = 0; vi <= vSegs; vi++) {
+              const pt = grid[vi][ui];
+              if (vi === 0) ctx.moveTo(pt.sx, pt.sy);
+              else ctx.lineTo(pt.sx, pt.sy);
+            }
+            ctx.stroke();
+          }
+
+          for (let vi = 2; vi <= vSegs; vi += 2) {
+            ctx.beginPath();
+            ctx.lineWidth = vi === vSegs ? 1.45 : 0.75;
+            for (let ui = 0; ui <= uSegs; ui++) {
+              const pt = grid[vi][ui];
+              if (ui === 0) ctx.moveTo(pt.sx, pt.sy);
+              else ctx.lineTo(pt.sx, pt.sy);
+            }
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Act 4 & 5: Bargavi's Swirling Typographic Portrait + Slow Zoom into Eyes
+      function drawBargaviPortrait(time) {
+        if (!loadedImg || time < T_PORTRAIT_START) return;
+
+        const localT = time - T_PORTRAIT_START;
+        const assembleDur = T_ASSEMBLE_END - T_PORTRAIT_START;
+        const fadeIn = clamp01(localT / 1.0);
+
+        if (time < T_ASSEMBLE_END + 0.8) {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          const crossfade = clamp01((time - (T_ASSEMBLE_END - 0.6)) / 1.2);
+          if (crossfade > 0) {
+            ctx.globalAlpha = crossfade;
+            ctx.drawImage(portraitCanvas, 0, 0, width, height);
+          }
+
+          ctx.globalAlpha = (1 - crossfade) * fadeIn;
+          for (let i = 0; i < portraitParticles.length; i++) {
+            const p = portraitParticles[i];
+            const pt = clamp01((localT - p.delay) / (assembleDur - 1.2));
+            const e = easeOutCubic(pt);
+            const inv = 1 - e;
+            const ang = p.swirl * inv * Math.PI;
+            const dx = p.sx - p.tx;
+            const dy = p.sy - p.ty;
+            const rx = dx * Math.cos(ang) - dy * Math.sin(ang);
+            const ry = dx * Math.sin(ang) + dy * Math.cos(ang);
+
+            ctx.font = `600 ${p.size.toFixed(1)}px "SFMono-Regular", Consolas, Menlo, monospace`;
+            ctx.fillStyle = p.color;
+            ctx.fillText(p.ch, p.tx + rx * inv, p.ty + ry * inv);
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          const zProgress = clamp01((time - T_ZOOM_START) / (T_ZOOM_END - T_ZOOM_START));
+          const zoom = lerp(1.0, 3.05, easeInOutSine(zProgress));
+          const holdBreath = time > T_ZOOM_END ? Math.sin((time - T_ZOOM_END) * 0.6) * 0.04 : 0;
+          const finalZoom = zoom + holdBreath;
+
+          const fx = portraitCanvas.focusPxX || width * 0.5;
+          const fy = portraitCanvas.focusPxY || height * 0.35;
+          const shift = easeInOutSine(zProgress);
+
+          ctx.save();
+          ctx.translate(width * 0.5, height * 0.5);
+          ctx.scale(finalZoom, finalZoom);
+          ctx.translate(-lerp(width * 0.5, fx, shift), -lerp(height * 0.5, fy, shift));
+          ctx.drawImage(portraitCanvas, 0, 0, width, height);
+          ctx.restore();
+        }
+      }
+
+      // Finale Fireworks
+      function spawnFirework() {
+        const fx = width * (0.15 + Math.random() * 0.7);
+        const fy = height * (0.14 + Math.random() * 0.42);
+        const palettes = [
+          ["#ffe5b4", "#ffd166", "#fff8e7"],
+          ["#ff9ed2", "#ff3b8d", "#ffe0eb"],
+          ["#ffd8a8", "#f7a072", "#ffffff"]
+        ];
+        const pal = palettes[Math.floor(Math.random() * palettes.length)];
+        for (let i = 0; i < 42; i++) {
+          const ang = (i / 42) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+          const spd = 45 + Math.random() * 135;
+          sparks.push({
+            x: fx, y: fy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            decay: 0.45 + Math.random() * 0.45,
+            color: pal[i % pal.length],
+            r: 1.2 + Math.random() * 1.6
+          });
+        }
+      }
+
+      function updateAndDrawFireworks(dt, time) {
+        if (time < T_WISH_SHOW - 0.8) return;
+        if (!paused && time >= nextFireworkAt) {
+          spawnFirework();
+          nextFireworkAt = time + 0.9 + Math.random() * 1.1;
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          if (!paused) {
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.vy += 38 * dt;
+            s.vx *= 0.985;
+            s.vy *= 0.985;
+            s.life -= s.decay * dt;
+          }
+          if (s.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = clamp01(s.life);
+          ctx.fillStyle = s.color;
+          ctx.shadowColor = s.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      }
+
+      // Sync Overlays & Controls
+      function updateOverlays(time) {
+        progressFillEl.style.width = `${clamp01(time / T_TOTAL) * 100}%`;
+
+        btnHeart.classList.toggle("active", time < T_BUD_END);
+        btnRose.classList.toggle("active", time >= T_BUD_END && time < T_PORTRAIT_START);
+        btnPortrait.classList.toggle("active", time >= T_PORTRAIT_START && time < T_WISH_SHOW);
+        btnWish.classList.toggle("active", time >= T_WISH_SHOW);
+
+        if (time < T_HEART_END) {
+          phaseLabelEl.textContent = "Act 1 · 96 Languages Heart";
+        } else if (time < T_BUD_END) {
+          phaseLabelEl.textContent = "Act 2 · Folding into Bud & Stem";
+        } else if (time < T_PORTRAIT_START) {
+          phaseLabelEl.textContent = "Act 3 · Wireframe Rose Bloom";
+        } else if (time < T_WISH_SHOW) {
+          phaseLabelEl.textContent = "Act 4 · Bargavi's Portrait";
+        } else {
+          phaseLabelEl.textContent = "Finale · Happy New Year 2027";
+        }
+
+        // Fade header & code box out when portrait begins
+        if (time >= T_PORTRAIT_START - 0.3) {
+          codeOverlayEl.classList.add("hidden");
+          topHeaderEl.classList.add("faded");
+        } else {
+          codeOverlayEl.classList.remove("hidden");
+          topHeaderEl.classList.remove("faded");
+
+          let activeSnippet = CODE_SCRIPT[0];
+          for (const item of CODE_SCRIPT) {
+            if (time >= item.t) activeSnippet = item;
+          }
+          const chars = Math.floor(Math.max(0, time - activeSnippet.t) * 34);
+          typedCodeEl.textContent = activeSnippet.text.slice(0, chars);
+        }
+
+        // Finale New Year wish
+        if (time >= T_WISH_SHOW) {
+          wishOverlayEl.classList.add("visible");
+        } else {
+          wishOverlayEl.classList.remove("visible");
+        }
+      }
+
+      // Main Loop
+      function animate(now) {
+        if (!running) return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (!paused) {
+          elapsed += dt;
+          rotY += dt * 0.42;
+        }
+
+        const currentRotY = rotY + targetTiltY;
+        const currentRotX = rotX + targetTiltX;
+        const scene3DAlpha = 1 - clamp01((elapsed - T_PORTRAIT_START) / 1.5);
+
+        drawBackground(elapsed);
+        drawStars(elapsed, currentRotY, currentRotX, scene3DAlpha);
+        drawStemAndLeaves(elapsed, currentRotY, currentRotX, scene3DAlpha);
+        drawHeartAndBud(elapsed, currentRotY, currentRotX, scene3DAlpha);
+        drawWireframeRose(elapsed, currentRotY, currentRotX, scene3DAlpha);
+        drawBargaviPortrait(elapsed);
+        updateAndDrawFireworks(dt, elapsed);
+        updateOverlays(elapsed);
+
+        requestAnimationFrame(animate);
+      }
+
+      function startSequence(startAt = 0) {
+        pickerOverlayEl.classList.remove("show");
+        elapsed = startAt;
+        paused = false;
+        btnPlayPause.textContent = "Pause";
+        sparks = [];
+        nextFireworkAt = Math.max(startAt, T_WISH_SHOW - 0.5);
+        lastTime = performance.now();
+        if (!running) {
+          running = true;
+          requestAnimationFrame(animate);
+        }
+      }
+
+      // Pointer drag to tilt 3D Heart & Rose
+      canvas.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        targetTiltY += dx * 0.008;
+        targetTiltX = Math.max(-0.8, Math.min(0.8, targetTiltX + dy * 0.006));
+      });
+      window.addEventListener("pointerup", () => { isDragging = false; });
+
+      // Controls
+      btnPlayPause.addEventListener("click", () => {
+        paused = !paused;
+        btnPlayPause.textContent = paused ? "Play" : "Pause";
+      });
+      btnReplay.addEventListener("click", () => startSequence(0));
+      btnHeart.addEventListener("click", () => startSequence(0.5));
+      btnRose.addEventListener("click", () => startSequence(13.0));
+      btnPortrait.addEventListener("click", () => startSequence(T_PORTRAIT_START));
+      btnWish.addEventListener("click", () => startSequence(T_WISH_SHOW));
+
+      // Image Loading
+      function loadImageFromSrc(src, isFallbackCheck = false) {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            loadedImg = img;
+            buildPortraitData(img);
+            startSequence(0);
+          } catch (err) {
+            pickerOverlayEl.classList.add("show");
+          }
+        };
+        img.onerror = () => {
+          if (isFallbackCheck) pickerOverlayEl.classList.add("show");
+        };
+        img.src = src;
+      }
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => loadImageFromSrc(ev.target.result, false);
+        reader.readAsDataURL(file);
+      });
+
+      // Auto-load bargavi.jpg when hosted
+      loadImageFromSrc(DEFAULT_IMAGE_PATH, true);
+    })();
+  </script>
+</body>
+</html>
